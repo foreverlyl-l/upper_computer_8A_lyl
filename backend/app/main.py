@@ -54,6 +54,11 @@ async def harden_and_guard_api(request: Request, call_next):
                 return JSONResponse(status_code=403, content={'detail': 'Insufficient permissions'})
         finally:
             db.close()
+    return await call_next(request)
+
+@app.middleware('http')
+async def add_security_headers(request: Request, call_next):
+    # Wrap the authorization middleware so its early denials are covered too.
     response = await call_next(request)
     if settings.security_headers_enabled:
         response.headers['X-Content-Type-Options'] = 'nosniff'
